@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PatriotSnark — Indonesian Banking Intelligence, Key Ratios &amp; Investor Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+if (typeof tailwind !== 'undefined') {
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          canvas: '#FBF7F7',
+          surface: '#FFFFFF',
+          soft: '#F5EBEB',
+          borderc: '#E8D4D4',
+          ink: '#1A0B0B',
+          muted: '#6B5252',
+          navy: '#7F1D1D',
+          'navy-mid': '#B91C1C',
+          gold: '#F52F2B',
+          'gold-soft': '#FDECEC',
+          teal: '#0F766E',
+          'teal-soft': '#ECFDF5',
+          rose: '#9F1239',
+          'rose-soft': '#FFE4E6'
+        },
+        fontFamily: {
+          display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          logo: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
+          sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+        },
+        boxShadow: {
+          card: '0 2px 12px -4px rgba(127, 29, 29, 0.08), 0 1px 3px rgba(26, 11, 11, 0.04)',
+          hover: '0 18px 40px -14px rgba(185, 28, 28, 0.22), 0 4px 12px -4px rgba(127, 29, 29, 0.08)',
+          float: '0 20px 50px -12px rgba(69, 10, 10, 0.42)'
+        }
+      }
+    }
+  };
+}
+</script>
+<style>
+  :root {
+    --canvas: #FBF7F7;
+    --navy: #7F1D1D;
+    --red-mid: #B91C1C;
+    --gold: #F52F2B;
+    --teal: #0F766E;
+    --rose: #9F1239;
+    --ink: #1A0B0B;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .hidden { display: none; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .nice-scroll::-webkit-scrollbar-track { background: transparent; }
+  .nice-scroll::-webkit-scrollbar-thumb { background: #D9BABA; border-radius: 9999px; }
+  .nice-scroll::-webkit-scrollbar-thumb:hover { background: #B88A8A; }
+
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: tickerScroll 42s linear infinite;
+  }
+  .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .bank-card {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  .bank-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 44px -16px rgba(185, 28, 28, 0.22), 0 4px 12px -4px rgba(127, 29, 29, 0.08);
+    border-color: rgba(245, 47, 43, 0.55);
+  }
+
+  input[type="range"].brand-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    background: #E5CBCB;
+    border-radius: 9999px;
+    outline: none;
+  }
+  input[type="range"].brand-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    border-radius: 9999px;
+    background: #B91C1C;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(127, 29, 29, 0.38);
+    cursor: pointer;
+  }
+
+  .glass-nav {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  #chartTip {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    background: rgba(45, 7, 7, 0.96);
+    color: #FFF5F5;
+    border: 1px solid rgba(245, 47, 43, 0.5);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px;
+    line-height: 1.45;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    max-width: 280px;
+  }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #FFFFFF !important; color: #111111 !important; }
+    .print-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #DDD !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Runtime Error Guard -->
+<div id="runtimeErrBar" class="no-print hidden bg-[#450A0A] text-white text-xs px-4 py-2.5 border-b border-red-400 flex items-center justify-between gap-3">
+  <span id="runtimeErrText" class="font-mono break-all"></span>
+  <button type="button" onclick="this.parentElement.classList.add('hidden')" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white">&times;</button>
+</div>
+
+<!-- LIVE MACRO & IDX TICKER STRIP -->
+<div id="tickerBar" class="no-print ticker-wrap w-full overflow-hidden bg-[#220505] text-red-100 border-b border-red-500/30 py-1.5 text-[11px] font-mono select-none">
+  <div id="tickerTrack" class="ticker-track items-center gap-8 px-4"></div>
+</div>
+
+<!-- STICKY GLASS NAVIGATION BAR -->
+<header id="top" class="no-print sticky top-0 z-40 glass-nav border-b-2 border-gold shadow-sm">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Brand Logo -->
+    <a href="#top" id="brandHomeLink" class="flex items-center gap-2 shrink-0 group" aria-label="PatriotSnark Home">
+      <svg id="headerLogoSvg" viewBox="0 0 430 70" class="h-6 sm:h-7 w-auto shrink-0 transition-transform group-hover:scale-[1.02]" role="img" aria-label="PatriotSnark Logo" xmlns="http://www.w3.org/2000/svg">
+        <text x="2" y="49" fill="#0B0B0B" font-family="Montserrat, 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="500" letter-spacing="10">PATRIOT</text>
+        <rect x="234" y="4" width="194" height="62" fill="#F52F2B"/>
+        <text x="331" y="49" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="500" letter-spacing="10">SNARK</text>
+      </svg>
+    </a>
+
+    <!-- Primary Pill Nav (Desktop) -->
+    <nav class="hidden xl:flex items-center gap-1 bg-canvas border border-borderc rounded-full p-1" aria-label="Main Navigation">
+      <button type="button" data-view="home" class="nav-pill px-4 py-1.5 text-xs font-semibold rounded-full bg-navy text-white shadow-sm transition-all" data-i18n="nav_home">Explore</button>
+      <button type="button" data-view="ratios" class="nav-pill px-4 py-1.5 text-xs font-semibold rounded-full text-muted hover:text-navy transition-all flex items-center gap-1.5">
+        <span data-i18n="nav_ratios">Key Ratios</span>
+        <span class="font-mono text-[9px] bg-gold-soft text-navy border border-gold/30 px-1.5 py-0.5 rounded-full leading-none">53</span>
+      </button>
+      <button type="button" data-view="compare" class="nav-pill px-4 py-1.5 text-xs font-semibold rounded-full text-muted hover:text-navy transition-all flex items-center gap-1.5">
+        <span data-i18n="nav_compare">Compare</span>
+        <span id="navCompareBadge" class="font-mono text-[9.5px] bg-gold text-white px-1.5 py-0.5 rounded-full leading-none font-bold">4</span>
+      </button>
+      <button type="button" data-view="investor" class="nav-pill px-4 py-1.5 text-xs font-semibold rounded-full text-muted hover:text-navy transition-all" data-i18n="nav_investor">Investor Tools</button>
+      <button type="button" data-view="scoring" class="nav-pill px-4 py-1.5 text-xs font-semibold rounded-full text-muted hover:text-navy transition-all" data-i18n="nav_scoring">Scoring Lab</button>
+    </nav>
+
+    <!-- Language Switcher -->
+    <div class="flex items-center bg-canvas border border-borderc rounded-full p-0.5 shrink-0" role="group" aria-label="Language">
+      <button type="button" id="langEnBtn" class="px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full bg-gold text-white shadow-sm transition-all">
+        <span class="hidden sm:inline">English</span><span class="sm:hidden">EN</span>
+      </button>
+      <button type="button" id="langIdBtn" class="px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full text-muted hover:text-navy transition-all">
+        <span class="hidden sm:inline">Indonesia</span><span class="sm:hidden">ID</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile & Tablet Horizontal Nav Strip -->
+  <div class="xl:hidden border-t border-borderc bg-white px-3 py-2 flex items-center gap-1.5 overflow-x-auto nice-scroll">
+    <button type="button" data-view="home" class="nav-pill-m shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-navy text-white" data-i18n="nav_home">Explore</button>
+    <button type="button" data-view="ratios" class="nav-pill-m shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-canvas text-muted border border-borderc" data-i18n="nav_ratios">Key Ratios</button>
+    <button type="button" data-view="compare" class="nav-pill-m shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-canvas text-muted border border-borderc flex items-center gap-1">
+      <span data-i18n="nav_compare">Compare</span>
+      <span id="navCompareBadgeM" class="font-mono text-[9px] bg-gold text-white px-1.5 py-0.5 rounded-full leading-none">4</span>
+    </button>
+    <button type="button" data-view="investor" class="nav-pill-m shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-canvas text-muted border border-borderc" data-i18n="nav_investor">Investor Tools</button>
+    <button type="button" data-view="scoring" class="nav-pill-m shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-canvas text-muted border border-borderc" data-i18n="nav_scoring">Scoring Lab</button>
+  </div>
+</header>
+
+<!-- MAIN CONTENT WRAPPER -->
+<main class="flex-1 w-full">
+
+  <!-- VIEW 1: EXPLORE -->
+  <div id="view-home" class="space-y-12 pb-16">
+    <section id="heroSection" class="no-print relative overflow-hidden bg-[#3B0707] text-white">
+      <div id="heroBannerSvg" class="absolute inset-0 w-full h-full pointer-events-none">
+        <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="biBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2D0505"/>
+              <stop offset="55%" stop-color="#7F1D1D"/>
+              <stop offset="100%" stop-color="#450A0A"/>
+            </linearGradient>
+            <radialGradient id="biGlow" cx="74%" cy="35%" r="48%">
+              <stop offset="0%" stop-color="#F52F2B" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#2D0505" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="520" fill="url(#biBg)"/>
+          <rect width="1440" height="520" fill="url(#biGlow)"/>
+          <g fill="none" stroke="#FECACA" stroke-opacity="0.14">
+            <ellipse cx="960" cy="510" rx="680" ry="120" stroke-width="2"/>
+            <ellipse cx="960" cy="510" rx="460" ry="82" stroke="#F52F2B" stroke-opacity="0.35" stroke-width="1.5"/>
+          </g>
+          <g fill="#FFFFFF" fill-opacity="0.06" stroke="#FECACA" stroke-opacity="0.14">
+            <rect x="740" y="60" width="46" height="390"/><rect x="836" y="60" width="46" height="390"/>
+            <rect x="932" y="60" width="46" height="390"/><rect x="1028" y="60" width="46" height="390"/>
+            <rect x="1124" y="60" width="46" height="390"/><rect x="1220" y="60" width="46" height="390"/>
+            <rect x="1316" y="60" width="46" height="390"/>
+          </g>
+          <text x="1055" y="132" text-anchor="middle" fill="#FEE2E2" fill-opacity="0.22" font-family="Montserrat, sans-serif" font-size="34" letter-spacing="10">PATRIOTSNARK</text>
+          <line x1="720" y1="154" x2="1380" y2="154" stroke="#F52F2B" stroke-opacity="0.65" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="absolute inset-0 bg-gradient-to-br from-[#2B0404]/92 via-[#7F1D1D]/82 to-[#D91E18]/65 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5 animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-medium text-red-100">
+              <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+              <span data-i18n="hero_badge">PatriotSnark Banking Observatory · Updated Dec 2026</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl leading-[1.09] tracking-tight text-white">
+              <span data-i18n="hero_h1_a">Understand every</span>
+              <span class="text-red-100 underline decoration-gold decoration-4 underline-offset-4" data-i18n="hero_h1_b">Indonesian bank</span>
+              <span data-i18n="hero_h1_c">in minutes.</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-red-50/90 leading-relaxed max-w-xl" data-i18n="hero_sub">
+              A public, investor-friendly guide comparing 11 Indonesian banks across 53 key ratios: Profitability, Liquidity, CIR &amp; BOPO, Debt, Market Valuation, and OJK benchmarks.
+            </p>
+
+            <div class="max-w-xl space-y-3 pt-1">
+              <div class="relative">
+                <svg class="w-4 h-4 text-red-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                <input type="text" id="heroSearchInput" data-i18n-ph="hero_search_ph" placeholder="Search any bank, ticker, or shareholder (e.g. BBCA, BSI, Danantara)..."
+                       class="w-full pl-11 pr-4 py-3.5 text-sm bg-white text-ink placeholder:text-muted rounded-2xl shadow-lg border border-white/25 focus:outline-none focus:ring-2 focus:ring-gold">
+                <div id="heroSearchDrop" class="hidden absolute left-0 right-0 mt-2 bg-white text-ink rounded-2xl shadow-2xl border border-borderc overflow-hidden z-30 max-h-72 overflow-y-auto nice-scroll"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button type="button" data-quick-filter="KBMI4" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors" data-i18n="qf_big4">Big 4 (KBMI 4)</button>
+                <button type="button" data-quick-filter="Sharia" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors" data-i18n="qf_sharia">Sharia Banks</button>
+                <button type="button" data-quick-filter="Digital" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-colors" data-i18n="qf_digital">Digital</button>
+                <button type="button" data-quick-nav="ratios" class="px-4 py-1.5 rounded-full bg-white hover:bg-red-50 text-navy font-bold shadow-sm transition-colors">
+                  <span data-i18n="hero_cta_ratios">Explore 53 Ratios</span> &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3 animate-fade-up" style="animation-delay: 80ms">
+            <div class="col-span-2 rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-4">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-red-200 font-semibold" data-i18n="macro_head">Macro Benchmarks · Dec 2026</div>
+              <div class="text-xs text-red-50/85 mt-0.5">Bank Indonesia · LPS · OJK · Trading Economics</div>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-4">
+              <div class="text-[10px] font-mono uppercase text-red-100/80">BI-Rate (16 Dec 26)</div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tabular-nums mt-0.5">6.25%</div>
+              <div class="text-[11px] text-red-100/80 mt-0.5">LPS IDR Cap: 4.25%</div>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-4">
+              <div class="text-[10px] font-mono uppercase text-red-100/80">INDOGB 10Y (18 Dec 26)</div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-white tabular-nums mt-0.5">8.14%</div>
+              <div class="text-[11px] text-red-100/80 mt-0.5">Net ~7.33% (10% tax)</div>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-4">
+              <div class="text-[10px] font-mono uppercase text-red-100/80">OJK Credit YoY</div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-200 tabular-nums mt-0.5">+13.7%</div>
+              <div class="text-[11px] text-red-100/80 mt-0.5">NPL Gross: 2.07%</div>
+            </div>
+            <div class="rounded-2xl bg-black/25 backdrop-blur-md border border-white/20 p-4">
+              <div class="text-[10px] font-mono uppercase text-red-100/80">Industry CAR</div>
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-200 tabular-nums mt-0.5">24.2%</div>
+              <div class="text-[11px] text-red-100/80 mt-0.5">Industry ROA: 2.41%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20">
+      <div id="topPodiumGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-2xl bg-white border border-borderc px-5 py-3.5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-gold shrink-0 mt-1 sm:mt-0"></span>
+          <span data-i18n="data_note"><strong>Data Basis:</strong> FY2025 annual reports &amp; OJK/BI/LPS releases (updated Dec 2026) anchor headline assets, profit, CAR, NPL &amp; dividends.</span>
+        </div>
+        <button type="button" id="homeExportCsvBtn" class="shrink-0 px-3.5 py-1.5 rounded-full bg-canvas hover:bg-soft border border-borderc text-ink font-semibold transition-colors">
+          <span data-i18n="btn_export_csv">Export All CSV</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="directorySection" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-widest text-gold font-bold" data-i18n="uni_kicker">PatriotSnark Banking Directory</div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy mt-0.5" data-i18n="uni_title">Browse &amp; Rank All Banks</h2>
+          <p class="text-xs sm:text-sm text-muted mt-1 max-w-2xl" data-i18n="uni_sub">Click any card for its full 53-ratio dossier, founding year, shareholder structure, and FY2022–FY2025 history.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="homeSortSelect" class="px-3 py-1.5 text-xs font-semibold bg-white border border-borderc rounded-full text-navy focus:outline-none focus:border-gold">
+            <option value="score">Sort: Composite Score</option>
+            <option value="assets">Sort: Total Assets</option>
+            <option value="netProfit">Sort: Net Profit</option>
+            <option value="roe">Sort: ROE (%)</option>
+            <option value="bopo">Sort: Lowest BOPO</option>
+            <option value="divYield">Sort: Dividend Yield</option>
+          </select>
+          <div class="flex items-center bg-white border border-borderc rounded-full p-0.5">
+            <button type="button" id="homeCardsBtn" class="px-3 py-1 text-xs font-semibold rounded-full bg-navy text-white" data-i18n="lbl_cards">Cards</button>
+            <button type="button" id="homeTableBtn" class="px-3 py-1 text-xs font-semibold rounded-full text-muted hover:text-navy" data-i18n="lbl_table">Table</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto nice-scroll pb-1" id="segFilterBar">
+        <button type="button" data-seg="ALL" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-navy text-white transition-all" data-i18n="seg_all">All</button>
+        <button type="button" data-seg="State-Owned" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_bumn">State-Owned / Himbara</button>
+        <button type="button" data-seg="Private" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_private">Private</button>
+        <button type="button" data-seg="Sharia" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_sharia">Sharia</button>
+        <button type="button" data-seg="Digital" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_digital">Digital</button>
+        <button type="button" data-seg="Foreign" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_foreign">Foreign JV</button>
+        <button type="button" data-seg="Regional" class="seg-pill shrink-0 px-3.5 py-1.5 text-xs font-medium rounded-full bg-white border border-borderc text-muted hover:text-navy transition-all" data-i18n="seg_regional">BPD</button>
+      </div>
+
+      <div id="homeCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+      <div id="homeTableWrap" class="hidden bg-white border border-borderc rounded-2xl shadow-card overflow-hidden">
+        <div class="overflow-x-auto nice-scroll">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-soft/70 border-b border-borderc text-[11px] uppercase tracking-wider text-navy font-semibold">
+              <tr>
+                <th class="px-3 py-3 text-center">Cmp</th>
+                <th class="px-3 py-3">Bank</th>
+                <th class="px-3 py-3 text-right">Score</th>
+                <th class="px-3 py-3 text-right">Assets (T)</th>
+                <th class="px-3 py-3 text-right">Net Profit (T)</th>
+                <th class="px-3 py-3 text-right">ROE</th>
+                <th class="px-3 py-3 text-right">ROA</th>
+                <th class="px-3 py-3 text-right">NIM</th>
+                <th class="px-3 py-3 text-right">BOPO</th>
+                <th class="px-3 py-3 text-right">CIR</th>
+                <th class="px-3 py-3 text-right">NPL</th>
+                <th class="px-3 py-3 text-right">CAR</th>
+                <th class="px-3 py-3 text-right">P/BV · P/E</th>
+                <th class="px-3 py-3 text-right">Div Yld</th>
+                <th class="px-3 py-3 text-center">Dossier</th>
+              </tr>
+            </thead>
+            <tbody id="homeTableBody" class="divide-y divide-borderc/60 font-mono text-[11.5px] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: 53 KEY RATIOS -->
+  <section id="view-ratios" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-mono uppercase tracking-widest text-gold font-bold">53 Institutional Ratios</div>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy mt-0.5">Indonesian Banking Key Ratios Explorer</h2>
+      </div>
+      <button type="button" id="ratioExportBtn" class="no-print self-start lg:self-auto px-4 py-2 rounded-full bg-navy hover:bg-navy-mid text-white text-xs font-semibold">Export 53-Ratio CSV</button>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto nice-scroll pb-1" id="ratioCatBar">
+      <button type="button" data-rcat="profitability" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-navy text-white">Profitability (8)</button>
+      <button type="button" data-rcat="liquidity" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-white text-muted border border-borderc">Liquidity (8)</button>
+      <button type="button" data-rcat="efficiency" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-white text-muted border border-borderc">Efficiency (7)</button>
+      <button type="button" data-rcat="debt" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-white text-muted border border-borderc">Debt &amp; Solvency (8)</button>
+      <button type="button" data-rcat="market" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-white text-muted border border-borderc">Market (13)</button>
+      <button type="button" data-rcat="regulatory" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-white text-muted border border-borderc">OJK / BI &amp; Risk (9)</button>
+      <button type="button" data-rcat="all" class="rcat-btn shrink-0 px-4 py-2 text-xs font-semibold rounded-full bg-gold-soft text-navy border border-gold/30">All 53 Ratios</button>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 bg-white border border-borderc rounded-2xl p-5 shadow-card items-center">
+      <div class="xl:col-span-4 space-y-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gold-soft text-navy" id="ratioSpotCat">Profitability</span>
+          <span class="font-mono text-[10px] text-muted" id="ratioSpotIdeal">Higher is better</span>
+        </div>
+        <h3 class="font-display font-extrabold text-xl text-navy" id="ratioSpotTitle">ROE</h3>
+        <p class="text-xs text-muted leading-relaxed" id="ratioSpotDesc"></p>
+        <div class="p-3 rounded-xl bg-canvas border border-borderc font-mono text-[11px] text-navy" id="ratioSpotFormula"></div>
+        <div class="grid grid-cols-3 gap-2 pt-1 text-center font-mono text-[11px]">
+          <div class="p-2 rounded-lg bg-teal-soft border border-teal/20"><div class="text-[9.5px] font-sans text-teal font-semibold">Leader</div><div id="ratioSpotBest" class="font-bold text-teal mt-0.5">—</div></div>
+          <div class="p-2 rounded-lg bg-canvas border border-borderc"><div class="text-[9.5px] font-sans text-muted font-semibold">Median</div><div id="ratioSpotMed" class="font-bold text-navy mt-0.5">—</div></div>
+          <div class="p-2 rounded-lg bg-rose-soft border border-rose/20"><div class="text-[9.5px] font-sans text-rose font-semibold">Lagging</div><div id="ratioSpotLow" class="font-bold text-rose mt-0.5">—</div></div>
+        </div>
+      </div>
+      <div class="xl:col-span-8">
+        <div id="ratioChartWrap" class="w-full overflow-x-auto"></div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-borderc rounded-2xl shadow-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-borderc bg-soft/40 flex items-center justify-between text-xs text-muted">
+        <span>Click any metric header to re-sort.</span>
+        <span class="font-mono text-[11px] text-navy" id="ratioRowCount"></span>
+      </div>
+      <div class="overflow-x-auto nice-scroll">
+        <table class="w-full text-xs whitespace-nowrap">
+          <thead id="ratioTableHead" class="bg-soft/70 border-b border-borderc text-[10.5px] uppercase tracking-wider text-navy font-semibold"></thead>
+          <tbody id="ratioTableBody" class="divide-y divide-borderc/60 font-mono text-[11.5px] tabular-nums"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: COMPARE -->
+  <section id="view-compare" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-mono uppercase tracking-widest text-gold font-bold">Multi-Year Analytics</div>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-navy mt-0.5">Side-by-Side Bank Comparison</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="cmpPresetBig4" class="px-3 py-1.5 rounded-full bg-white border border-borderc text-xs font-semibold hover:border-navy">Big 4</button>
+        <button type="button" id="cmpPresetSharia" class="px-3 py-1.5 rounded-full bg-white border border-borderc text-xs font-semibold hover:border-navy">Sharia vs Big</button>
+        <button type="button" onclick="window.print()" class="no-print px-3.5 py-1.5 rounded-full bg-navy text-white text-xs font-semibold">Print Brief</button>
+      </div>
+    </div>
+    <div id="compareChipsBar" class="flex flex-wrap items-center gap-2 bg-white border border-borderc rounded-2xl p-3.5 shadow-card"></div>
+    <div class="print-card bg-white border border-borderc rounded-2xl p-5 shadow-card space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h3 class="font-display font-bold text-base text-navy">FY2022–FY2025 Performance Trajectory</h3>
+        <select id="trendMetricSelect" class="px-3 py-1.5 text-xs font-semibold bg-canvas border border-borderc rounded-full text-navy">
+          <option value="netProfit">Net Profit (IDR Trillion)</option>
+          <option value="assets">Total Assets (IDR Trillion)</option>
+          <option value="roe">ROE (%)</option>
+          <option value="bopo">BOPO (%)</option>
+          <option value="nplGross">NPL Gross (%)</option>
+          <option value="car">CAR (%)</option>
+        </select>
+      </div>
+      <div id="trendChartWrap" class="w-full overflow-x-auto"></div>
+      <div id="trendLegend" class="flex flex-wrap items-center gap-4 text-xs pt-1"></div>
+    </div>
+    <div class="print-card bg-white border border-borderc rounded-2xl shadow-card overflow-hidden">
+      <table id="compareMatrixTable" class="w-full text-xs whitespace-nowrap"></table>
+    </div>
+  </section>
+
+  <!-- VIEW 4: INVESTOR TOOLS -->
+  <section id="view-investor" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="print-card bg-white border border-borderc rounded-2xl p-6 shadow-card space-y-5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display font-bold text-lg text-navy">Justified P/BV Valuation Calculator</h2>
+          <p class="text-xs text-muted mt-0.5">Formula: <code>Fair P/BV = (ROE − g) / (Ke − g)</code></p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button type="button" data-val-preset="base" class="val-preset px-3 py-1 rounded-full bg-navy text-white font-semibold">Base (13% / 6%)</button>
+          <button type="button" data-val-preset="bull" class="val-preset px-3 py-1 rounded-full bg-canvas border border-borderc text-navy font-semibold">Rate Cut (11.5% / 6.5%)</button>
+          <button type="button" data-val-preset="bear" class="val-preset px-3 py-1 rounded-full bg-canvas border border-borderc text-navy font-semibold">Tight (14.5% / 5%)</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-canvas border border-borderc text-xs">
+        <div>
+          <div class="flex justify-between font-semibold text-navy mb-1"><span>Cost of Equity (Ke)</span><span id="keValLabel" class="font-mono">13.0%</span></div>
+          <input type="range" id="keSlider" min="9" max="17" step="0.25" value="13" class="brand-slider w-full">
+        </div>
+        <div>
+          <div class="flex justify-between font-semibold text-navy mb-1"><span>Terminal Growth (g)</span><span id="gValLabel" class="font-mono">6.0%</span></div>
+          <input type="range" id="gSlider" min="2" max="8" step="0.25" value="6" class="brand-slider w-full">
+        </div>
+      </div>
+      <div id="fairValChartWrap" class="w-full overflow-x-auto"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: SCORING LAB -->
+  <section id="view-scoring" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="font-display font-extrabold text-2xl text-navy">Interactive 100-Point Scoring Lab</h2>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button type="button" data-scpreset="balanced" class="sc-preset px-3 py-1.5 rounded-full bg-navy text-white font-semibold">Balanced</button>
+        <button type="button" data-scpreset="safety" class="sc-preset px-3 py-1.5 rounded-full bg-white border border-borderc font-semibold">Safety First</button>
+        <button type="button" data-scpreset="value" class="sc-preset px-3 py-1.5 rounded-full bg-white border border-borderc font-semibold">Value &amp; Div</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-4 bg-white border border-borderc rounded-2xl p-5 shadow-card space-y-4">
+        <div class="flex items-center justify-between border-b border-borderc pb-2.5">
+          <span class="font-display font-bold text-sm text-navy">Pillar Weights</span>
+          <span id="weightSumBadge" class="font-mono text-xs font-bold text-teal">Total: 100</span>
+        </div>
+        <div id="pillarSlidersBox" class="space-y-4 text-xs"></div>
+      </div>
+      <div class="lg:col-span-8 bg-white border border-borderc rounded-2xl p-5 shadow-card space-y-3" id="scoreboardBox"></div>
+    </div>
+  </section>
+</main>
+
+<!-- FLOATING COMPARE DOCK -->
+<div id="compareDock" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[95vw] transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+  <div class="bg-[#2B0606] text-white rounded-full shadow-float border border-gold/50 pl-4 pr-2 py-2 flex items-center gap-3">
+    <div class="hidden sm:flex items-center gap-1.5" id="dockChips"></div>
+    <span class="sm:hidden font-mono text-xs font-semibold"><span id="dockCountM">4</span> selected</span>
+    <button type="button" id="dockCompareBtn" class="px-4 py-1.5 rounded-full bg-gold hover:bg-[#D9221F] text-white text-xs font-bold whitespace-nowrap">Compare Now &rarr;</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="no-print bg-[#1F0505] text-red-100/90 border-t-4 border-gold mt-auto">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
+    <div class="md:col-span-6 space-y-3">
+      <svg viewBox="0 0 430 70" class="h-7 sm:h-8 w-auto" role="img" aria-label="Patriot Snark Logo" xmlns="http://www.w3.org/2000/svg">
+        <text x="2" y="49" fill="#FFFFFF" font-family="Montserrat, 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="500" letter-spacing="10">PATRIOT</text>
+        <rect x="234" y="4" width="194" height="62" fill="#F52F2B"/>
+        <text x="331" y="49" text-anchor="middle" fill="#FFFFFF" font-family="Montserrat, 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="500" letter-spacing="10">SNARK</text>
+      </svg>
+      <p class="text-red-100/75 leading-relaxed max-w-sm" data-i18n="footer_about">An open, bilingual Indonesian banking research &amp; comparison portal published by Patriot Snark.</p>
+    </div>
+    <div class="md:col-span-6 space-y-2">
+      <div class="font-semibold text-white uppercase tracking-wider text-[10px]">Data Sources &amp; Disclaimer</div>
+      <p class="text-red-100/75 leading-relaxed">Anchored to FY2025 audited annual reports &amp; disclosures, Bank Indonesia (16 Dec 2026), LPS, OJK Statistik Perbankan, and INDOGB 10Y yield (18 Dec 2026).</p>
+    </div>
+  </div>
+  <div class="bg-[#120303] border-t border-red-500/25 py-5 px-4 text-center space-y-1">
+    <div class="font-logo text-base sm:text-lg font-medium tracking-[0.26em] uppercase text-white">Patriot Snark</div>
+    <div class="text-[11px] text-red-200/60">&copy; 2026 Patriot Snark · English &amp; Bahasa Indonesia</div>
+  </div>
+</footer>
+
+<!-- Bank Dossier Modal -->
+<div id="detailModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-[#1F0505]/65 backdrop-blur-xs">
+  <div class="bg-surface border border-borderc rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="px-5 sm:px-6 py-4 border-b border-borderc bg-[#FCFAFA] flex items-start justify-between gap-3">
+      <div id="dmHeader" class="flex items-center gap-3 min-w-0"></div>
+      <button type="button" data-close-modal="detailModal" class="text-muted hover:text-navy text-2xl leading-none px-1">&times;</button>
+    </div>
+    <div id="dmBody" class="p-5 sm:p-6 overflow-y-auto nice-scroll space-y-5 flex-1"></div>
+    <div class="px-5 sm:px-6 py-3.5 border-t border-borderc bg-[#FCFAFA] flex items-center justify-between gap-2">
+      <button type="button" id="dmCompareBtn" class="px-4 py-1.5 text-xs font-semibold rounded-full border border-navy text-navy hover:bg-navy hover:text-white transition-colors">Add to Compare</button>
+      <button type="button" data-close-modal="detailModal" class="px-5 py-1.5 text-xs font-semibold rounded-full bg-navy hover:bg-navy-mid text-white">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="chartTip"></div>
+<div id="toast" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-navy text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 border border-gold/50"></div>
+
+<script>
+(function() {
+  'use strict';
+  const YEARS = ['2022', '2023', '2024', '2025'];
+  const PALETTE = ['#991B1B', '#F52F2B', '#1C1917', '#BE123C', '#0F766E'];
+  const MACRO = { biRate: 6.25, lpsIdr: 4.25, indogb10y: 8.14, indogb10yNet: 7.33, ojkCreditGrowth: 13.65, ojkNplGross: 2.07, ojkCar: 24.23 };
+
+  const BANKS = [
+    { id: 'BMRI', ticker: 'BMRI', name: 'Bank Mandiri', segment: 'State-Owned', kbmi: 'KBMI 4', listed: true, founded: 1998, hq: 'Jakarta', color: '#991B1B', owners: 'Govt of RI / Danantara (~52–60%), Public', summary: 'Indonesia\'s largest bank by assets with Livin\' and Kopra ecosystems.', stock: { price: 5450, sharesB: 93.33, dps: 354, ytd: -3.5 }, years: {
+      '2022': { assets: 1992.5, loans: 1202.2, dpk: 1490.8, casa: 1102.0, equity: 252.2, liquidAssets: 495, atmr: 1310, ckpn: 64.0, nii: 87.9, fbi: 37.8, opex: 51.8, prov: 16.1, netProfit: 41.2, car: 19.5, cet1: 18.2, nim: 5.5, bopo: 57.4, nplGross: 1.92, nplNet: 0.62, lar: 11.4, lcr: 148, nsfr: 126, pdn: 1.8, rim: 79.8 },
+      '2023': { assets: 2174.2, loans: 1398.1, dpk: 1577.0, casa: 1171.7, equity: 287.5, liquidAssets: 512, atmr: 1465, ckpn: 60.5, nii: 95.9, fbi: 42.3, opex: 55.2, prov: 10.2, netProfit: 55.1, car: 21.4, cet1: 19.9, nim: 5.5, bopo: 51.9, nplGross: 1.19, nplNet: 0.35, lar: 8.6, lcr: 142, nsfr: 123, pdn: 1.4, rim: 86.2 },
+      '2024': { assets: 2427.2, loans: 1670.5, dpk: 1699.4, casa: 1278.0, equity: 313.5, liquidAssets: 530, atmr: 1640, ckpn: 57.0, nii: 101.8, fbi: 45.4, opex: 59.8, prov: 11.8, netProfit: 55.8, car: 20.9, cet1: 19.5, nim: 5.2, bopo: 54.1, nplGross: 1.12, nplNet: 0.32, lar: 6.8, lcr: 136, nsfr: 120, pdn: 1.5, rim: 93.1 },
+      '2025': { assets: 2829.9, loans: 1852.0, dpk: 2105.8, casa: 1575.0, equity: 339.2, liquidAssets: 650, atmr: 1890, ckpn: 59.2, nii: 108.4, fbi: 48.2, opex: 64.5, prov: 14.5, netProfit: 56.3, car: 21.2, cet1: 19.8, nim: 5.1, bopo: 56.2, nplGross: 1.18, nplNet: 0.36, lar: 6.5, lcr: 139, nsfr: 121, pdn: 1.3, rim: 86.8 }
+    }},
+    { id: 'BBRI', ticker: 'BBRI', name: 'Bank Rakyat Indonesia', segment: 'State-Owned', kbmi: 'KBMI 4', listed: true, founded: 1895, hq: 'Jakarta', color: '#B91C1C', owners: 'Govt of RI / Danantara (~53.2%), Public', summary: 'Micro & MSME lending champion with ultra-micro holding.', stock: { price: 4280, sharesB: 151.56, dps: 336, ytd: -5.2 }, years: {
+      '2022': { assets: 1865.6, loans: 1139.1, dpk: 1307.9, casa: 872.0, equity: 303.4, liquidAssets: 492, atmr: 1255, ckpn: 87.5, nii: 124.6, fbi: 45.6, opex: 71.0, prov: 27.0, netProfit: 51.4, car: 25.5, cet1: 23.6, nim: 7.9, bopo: 64.2, nplGross: 2.67, nplNet: 0.72, lar: 16.2, lcr: 155, nsfr: 129, pdn: 1.2, rim: 86.0 },
+      '2023': { assets: 1965.0, loans: 1266.4, dpk: 1358.3, casa: 874.1, equity: 316.5, liquidAssets: 486, atmr: 1332, ckpn: 85.2, nii: 135.2, fbi: 49.4, opex: 75.5, prov: 29.7, netProfit: 60.4, car: 27.3, cet1: 25.4, nim: 7.9, bopo: 64.5, nplGross: 2.95, nplNet: 0.76, lar: 13.8, lcr: 148, nsfr: 126, pdn: 1.0, rim: 91.5 },
+      '2024': { assets: 1992.2, loans: 1354.6, dpk: 1365.5, casa: 920.2, equity: 323.2, liquidAssets: 465, atmr: 1390, ckpn: 88.4, nii: 142.1, fbi: 52.8, opex: 80.2, prov: 38.5, netProfit: 60.6, car: 26.6, cet1: 24.8, nim: 7.7, bopo: 67.3, nplGross: 2.94, nplNet: 0.81, lar: 11.4, lcr: 144, nsfr: 125, pdn: 0.9, rim: 95.8 },
+      '2025': { assets: 2135.4, loans: 1521.0, dpk: 1466.8, casa: 1035.7, equity: 334.6, liquidAssets: 472, atmr: 1480, ckpn: 86.2, nii: 146.5, fbi: 55.4, opex: 83.4, prov: 41.2, netProfit: 57.1, car: 25.8, cet1: 24.0, nim: 7.4, bopo: 68.5, nplGross: 2.86, nplNet: 0.79, lar: 10.7, lcr: 141, nsfr: 123, pdn: 1.1, rim: 98.2 }
+    }},
+    { id: 'BBCA', ticker: 'BBCA', name: 'Bank Central Asia', segment: 'Private', kbmi: 'KBMI 4', listed: true, founded: 1957, hq: 'Jakarta', color: '#7F1D1D', owners: 'Djarum Group (~54.9%), Public', summary: 'Premier transaction bank with ~82% CASA funding moat.', stock: { price: 8250, sharesB: 123.28, dps: 295, ytd: -6.5 }, years: {
+      '2022': { assets: 1314.7, loans: 711.3, dpk: 1039.7, casa: 847.9, equity: 221.2, liquidAssets: 495, atmr: 745, ckpn: 35.1, nii: 64.1, fbi: 22.7, opex: 31.8, prov: 4.5, netProfit: 40.7, car: 25.8, cet1: 24.6, nim: 5.3, bopo: 46.5, nplGross: 1.71, nplNet: 0.45, lar: 10.0, lcr: 242, nsfr: 152, pdn: 0.6, rim: 68.4 },
+      '2023': { assets: 1408.1, loans: 810.4, dpk: 1101.7, casa: 884.6, equity: 242.5, liquidAssets: 482, atmr: 815, ckpn: 34.4, nii: 75.4, fbi: 24.5, opex: 33.8, prov: 2.3, netProfit: 48.6, car: 29.4, cet1: 28.2, nim: 5.5, bopo: 43.8, nplGross: 1.90, nplNet: 0.49, lar: 6.9, lcr: 238, nsfr: 150, pdn: 0.5, rim: 73.6 },
+      '2024': { assets: 1450.2, loans: 911.1, dpk: 1133.6, casa: 924.0, equity: 263.1, liquidAssets: 446, atmr: 885, ckpn: 34.9, nii: 82.5, fbi: 25.9, opex: 36.2, prov: 2.0, netProfit: 54.8, car: 29.4, cet1: 28.1, nim: 5.8, bopo: 42.6, nplGross: 1.80, nplNet: 0.46, lar: 5.3, lcr: 229, nsfr: 147, pdn: 0.5, rim: 80.4 },
+      '2025': { assets: 1587.8, loans: 979.7, dpk: 1218.5, casa: 1001.6, equity: 284.8, liquidAssets: 492, atmr: 952, ckpn: 36.4, nii: 87.2, fbi: 27.6, opex: 38.0, prov: 3.1, netProfit: 57.5, car: 28.9, cet1: 27.6, nim: 5.8, bopo: 42.9, nplGross: 1.92, nplNet: 0.48, lar: 5.5, lcr: 225, nsfr: 146, pdn: 0.4, rim: 80.8 }
+    }},
+    { id: 'BBNI', ticker: 'BBNI', name: 'Bank Negara Indonesia', segment: 'State-Owned', kbmi: 'KBMI 4', listed: true, founded: 1946, hq: 'Jakarta', color: '#DC2626', owners: 'Govt of RI / Danantara (~60%), Public', summary: 'Corporate & trade-finance bank with wondr digital retail.', stock: { price: 4620, sharesB: 37.30, dps: 270, ytd: -2.4 }, years: {
+      '2022': { assets: 1029.8, loans: 646.2, dpk: 769.2, casa: 555.4, equity: 140.2, liquidAssets: 286, atmr: 640, ckpn: 46.2, nii: 41.3, fbi: 20.1, opex: 27.6, prov: 11.5, netProfit: 18.3, car: 19.3, cet1: 17.5, nim: 4.8, bopo: 68.6, nplGross: 2.81, nplNet: 0.49, lar: 16.0, lcr: 178, nsfr: 132, pdn: 2.3, rim: 82.0 },
+      '2023': { assets: 1086.7, loans: 695.1, dpk: 810.7, casa: 577.2, equity: 154.7, liquidAssets: 292, atmr: 685, ckpn: 45.4, nii: 41.3, fbi: 21.5, opex: 28.5, prov: 9.2, netProfit: 20.9, car: 22.0, cet1: 20.3, nim: 4.6, bopo: 68.4, nplGross: 2.14, nplNet: 0.58, lar: 12.9, lcr: 168, nsfr: 128, pdn: 2.0, rim: 84.5 },
+      '2024': { assets: 1129.8, loans: 775.9, dpk: 805.5, casa: 563.1, equity: 167.2, liquidAssets: 274, atmr: 738, ckpn: 42.1, nii: 40.5, fbi: 22.8, opex: 30.1, prov: 8.2, netProfit: 21.5, car: 21.4, cet1: 19.8, nim: 4.2, bopo: 70.2, nplGross: 1.98, nplNet: 0.65, lar: 10.3, lcr: 154, nsfr: 123, pdn: 1.9, rim: 93.8 },
+      '2025': { assets: 1362.1, loans: 899.5, dpk: 952.0, casa: 676.0, equity: 177.5, liquidAssets: 342, atmr: 848, ckpn: 44.0, nii: 42.6, fbi: 23.9, opex: 32.8, prov: 10.4, netProfit: 20.1, car: 20.9, cet1: 19.3, nim: 3.9, bopo: 72.1, nplGross: 2.05, nplNet: 0.72, lar: 9.8, lcr: 158, nsfr: 124, pdn: 1.8, rim: 92.6 }
+    }},
+    { id: 'BRIS', ticker: 'BRIS', name: 'Bank Syariah Indonesia', segment: 'Sharia', kbmi: 'KBMI 3', listed: true, founded: 2021, hq: 'Jakarta', color: '#0F766E', owners: 'Mandiri, BNI, BRI, Public', summary: 'Indonesia\'s largest Sharia bank.', stock: { price: 2780, sharesB: 46.13, dps: 25.0, ytd: 8.4 }, years: {
+      '2022': { assets: 305.7, loans: 207.7, dpk: 261.5, casa: 161.1, equity: 33.5, liquidAssets: 78, atmr: 156, ckpn: 8.7, nii: 15.6, fbi: 3.8, opex: 9.9, prov: 3.7, netProfit: 4.26, car: 20.3, cet1: 19.0, nim: 6.3, bopo: 75.8, nplGross: 2.42, nplNet: 0.57, lar: 12.1, lcr: 145, nsfr: 124, pdn: 0.5, rim: 79.4 },
+      '2023': { assets: 353.6, loans: 240.3, dpk: 293.8, casa: 178.1, equity: 38.7, liquidAssets: 88, atmr: 178, ckpn: 9.2, nii: 17.2, fbi: 4.2, opex: 10.6, prov: 3.1, netProfit: 5.70, car: 21.0, cet1: 19.8, nim: 5.8, bopo: 71.2, nplGross: 2.08, nplNet: 0.55, lar: 9.2, lcr: 141, nsfr: 122, pdn: 0.4, rim: 81.8 },
+      '2024': { assets: 408.6, loans: 278.5, dpk: 327.5, casa: 197.0, equity: 45.0, liquidAssets: 98, atmr: 205, ckpn: 9.8, nii: 18.6, fbi: 5.5, opex: 12.0, prov: 2.6, netProfit: 7.01, car: 21.8, cet1: 20.5, nim: 5.6, bopo: 69.8, nplGross: 1.90, nplNet: 0.50, lar: 7.4, lcr: 138, nsfr: 121, pdn: 0.4, rim: 85.0 },
+      '2025': { assets: 456.2, loans: 315.4, dpk: 368.0, casa: 224.5, equity: 51.4, liquidAssets: 108, atmr: 228, ckpn: 10.5, nii: 20.4, fbi: 6.2, opex: 13.4, prov: 3.0, netProfit: 7.56, car: 22.1, cet1: 20.8, nim: 5.5, bopo: 70.1, nplGross: 1.85, nplNet: 0.48, lar: 6.9, lcr: 135, nsfr: 120, pdn: 0.5, rim: 85.7 }
+    }},
+    { id: 'BBTN', ticker: 'BBTN', name: 'Bank Tabungan Negara', segment: 'State-Owned', kbmi: 'KBMI 3', listed: true, founded: 1950, hq: 'Jakarta', color: '#E11D48', owners: 'Govt of RI / Danantara (~60%), Public', summary: 'National mortgage (KPR) specialist.', stock: { price: 1180, sharesB: 14.03, dps: 52.0, ytd: 2.6 }, years: {
+      '2022': { assets: 402.1, loans: 298.3, dpk: 321.9, casa: 156.2, equity: 25.9, liquidAssets: 72, atmr: 215, ckpn: 15.2, nii: 15.6, fbi: 2.1, opex: 9.0, prov: 4.0, netProfit: 3.05, car: 20.2, cet1: 16.5, nim: 4.4, bopo: 86.0, nplGross: 3.38, nplNet: 1.26, lar: 22.5, lcr: 138, nsfr: 114, pdn: 0.8, rim: 92.7 },
+      '2023': { assets: 438.7, loans: 333.7, dpk: 349.9, casa: 187.9, equity: 30.5, liquidAssets: 75, atmr: 235, ckpn: 15.5, nii: 13.6, fbi: 4.4, opex: 9.7, prov: 3.8, netProfit: 3.50, car: 20.1, cet1: 16.8, nim: 3.8, bopo: 86.2, nplGross: 3.01, nplNet: 1.27, lar: 21.1, lcr: 134, nsfr: 112, pdn: 0.7, rim: 95.4 },
+      '2024': { assets: 469.6, loans: 357.9, dpk: 381.7, casa: 206.5, equity: 32.6, liquidAssets: 78, atmr: 252, ckpn: 15.8, nii: 12.1, fbi: 4.9, opex: 10.6, prov: 2.5, netProfit: 3.01, car: 18.5, cet1: 15.6, nim: 2.9, bopo: 87.8, nplGross: 3.16, nplNet: 1.38, lar: 20.6, lcr: 129, nsfr: 110, pdn: 0.6, rim: 93.8 },
+      '2025': { assets: 527.8, loans: 388.4, dpk: 418.2, casa: 228.0, equity: 35.6, liquidAssets: 94, atmr: 274, ckpn: 16.1, nii: 13.8, fbi: 5.2, opex: 11.2, prov: 3.2, netProfit: 3.50, car: 18.9, cet1: 16.0, nim: 3.1, bopo: 85.4, nplGross: 2.98, nplNet: 1.24, lar: 19.2, lcr: 133, nsfr: 113, pdn: 0.5, rim: 92.9 }
+    }},
+    { id: 'BNGA', ticker: 'BNGA', name: 'CIMB Niaga', segment: 'Foreign', kbmi: 'KBMI 3', listed: true, founded: 1955, hq: 'Jakarta', color: '#BE123C', owners: 'CIMB Group (~91.5%), Public', summary: 'High-dividend Malaysian-backed universal bank.', stock: { price: 1790, sharesB: 25.13, dps: 155, ytd: 4.1 }, years: {
+      '2022': { assets: 306.8, loans: 196.6, dpk: 227.2, casa: 144.5, equity: 45.3, liquidAssets: 82, atmr: 204, ckpn: 13.4, nii: 13.5, fbi: 5.4, opex: 8.5, prov: 3.9, netProfit: 5.04, car: 22.2, cet1: 20.9, nim: 4.7, bopo: 72.1, nplGross: 2.82, nplNet: 0.80, lar: 12.8, lcr: 172, nsfr: 129, pdn: 1.5, rim: 86.5 },
+      '2023': { assets: 334.4, loans: 213.4, dpk: 235.9, casa: 150.7, equity: 49.3, liquidAssets: 90, atmr: 216, ckpn: 11.9, nii: 13.4, fbi: 5.8, opex: 8.6, prov: 2.2, netProfit: 6.47, car: 24.0, cet1: 22.6, nim: 4.4, bopo: 68.5, nplGross: 2.04, nplNet: 0.65, lar: 10.6, lcr: 165, nsfr: 128, pdn: 1.2, rim: 90.5 },
+      '2024': { assets: 360.2, loans: 228.0, dpk: 260.6, casa: 172.1, equity: 53.2, liquidAssets: 98, atmr: 229, ckpn: 10.6, nii: 13.3, fbi: 6.1, opex: 8.9, prov: 1.8, netProfit: 6.89, car: 23.3, cet1: 22.0, nim: 4.1, bopo: 67.9, nplGross: 1.84, nplNet: 0.62, lar: 9.2, lcr: 169, nsfr: 127, pdn: 1.1, rim: 87.5 },
+      '2025': { assets: 372.7, loans: 236.5, dpk: 270.4, casa: 180.5, equity: 56.2, liquidAssets: 102, atmr: 238, ckpn: 10.4, nii: 13.7, fbi: 6.3, opex: 9.2, prov: 2.0, netProfit: 6.93, car: 23.5, cet1: 22.1, nim: 4.0, bopo: 68.2, nplGross: 1.88, nplNet: 0.63, lar: 8.9, lcr: 166, nsfr: 126, pdn: 1.0, rim: 87.4 }
+    }},
+    { id: 'NISP', ticker: 'NISP', name: 'OCBC NISP', segment: 'Foreign', kbmi: 'KBMI 3', listed: true, founded: 1941, hq: 'Jakarta', color: '#DC2626', owners: 'OCBC (~85.1%), Public', summary: 'Conservative Singapore-backed wealth & commercial bank.', stock: { price: 1340, sharesB: 22.95, dps: 106, ytd: 5.5 }, years: {
+      '2022': { assets: 238.5, loans: 137.6, dpk: 175.9, casa: 98.4, equity: 34.4, liquidAssets: 78, atmr: 152, ckpn: 6.9, nii: 8.7, fbi: 1.6, opex: 4.9, prov: 1.1, netProfit: 3.33, car: 22.5, cet1: 21.3, nim: 4.0, bopo: 68.2, nplGross: 2.40, nplNet: 0.72, lar: 9.5, lcr: 224, nsfr: 137, pdn: 0.9, rim: 78.2 },
+      '2023': { assets: 249.8, loans: 154.0, dpk: 181.8, casa: 101.4, equity: 37.3, liquidAssets: 74, atmr: 162, ckpn: 6.6, nii: 9.9, fbi: 1.8, opex: 5.5, prov: 0.9, netProfit: 4.09, car: 23.7, cet1: 22.5, nim: 4.4, bopo: 65.5, nplGross: 1.60, nplNet: 0.58, lar: 6.8, lcr: 212, nsfr: 135, pdn: 0.8, rim: 84.7 },
+      '2024': { assets: 281.0, loans: 163.9, dpk: 205.9, casa: 114.2, equity: 40.6, liquidAssets: 88, atmr: 176, ckpn: 7.0, nii: 11.1, fbi: 2.0, opex: 6.1, prov: 0.8, netProfit: 4.86, car: 23.6, cet1: 22.4, nim: 4.4, bopo: 64.2, nplGross: 1.60, nplNet: 0.56, lar: 5.9, lcr: 218, nsfr: 134, pdn: 0.7, rim: 79.6 },
+      '2025': { assets: 308.1, loans: 167.2, dpk: 226.4, casa: 128.0, equity: 43.3, liquidAssets: 106, atmr: 185, ckpn: 7.1, nii: 11.6, fbi: 2.3, opex: 6.5, prov: 0.9, netProfit: 5.05, car: 24.4, cet1: 23.2, nim: 4.3, bopo: 64.6, nplGross: 1.62, nplNet: 0.55, lar: 5.7, lcr: 230, nsfr: 136, pdn: 0.6, rim: 73.9 }
+    }},
+    { id: 'BDMN', ticker: 'BDMN', name: 'Bank Danamon', segment: 'Foreign', kbmi: 'KBMI 3', listed: true, founded: 1956, hq: 'Jakarta', color: '#9F1239', owners: 'MUFG (~92.5%), Public', summary: 'Japanese mega-bank subsidiary with Adira Finance.', stock: { price: 2560, sharesB: 9.77, dps: 125, ytd: -1.5 }, years: {
+      '2022': { assets: 197.7, loans: 146.7, dpk: 127.3, casa: 81.3, equity: 47.2, liquidAssets: 39, atmr: 170, ckpn: 8.6, nii: 14.3, fbi: 3.1, opex: 9.3, prov: 3.9, netProfit: 3.30, car: 26.3, cet1: 25.0, nim: 8.0, bopo: 75.8, nplGross: 2.60, nplNet: 0.68, lar: 12.6, lcr: 142, nsfr: 121, pdn: 1.1, rim: 103.5 },
+      '2023': { assets: 221.3, loans: 174.9, dpk: 140.4, casa: 73.1, equity: 49.4, liquidAssets: 38, atmr: 190, ckpn: 8.9, nii: 15.1, fbi: 3.2, opex: 9.9, prov: 3.8, netProfit: 3.50, car: 27.6, cet1: 26.4, nim: 8.1, bopo: 76.2, nplGross: 2.20, nplNet: 0.60, lar: 11.4, lcr: 138, nsfr: 118, pdn: 1.0, rim: 110.2 },
+      '2024': { assets: 248.0, loans: 189.4, dpk: 153.2, casa: 68.5, equity: 51.6, liquidAssets: 42, atmr: 205, ckpn: 8.7, nii: 15.4, fbi: 3.4, opex: 10.2, prov: 4.5, netProfit: 3.18, car: 26.8, cet1: 25.5, nim: 7.3, bopo: 78.4, nplGross: 1.90, nplNet: 0.58, lar: 10.2, lcr: 136, nsfr: 116, pdn: 1.1, rim: 108.4 },
+      '2025': { assets: 275.7, loans: 208.5, dpk: 169.8, casa: 78.4, equity: 54.0, liquidAssets: 49, atmr: 222, ckpn: 9.0, nii: 15.9, fbi: 3.7, opex: 10.6, prov: 4.4, netProfit: 3.56, car: 26.5, cet1: 25.2, nim: 7.1, bopo: 76.8, nplGross: 1.96, nplNet: 0.59, lar: 9.8, lcr: 139, nsfr: 118, pdn: 0.9, rim: 105.0 }
+    }},
+    { id: 'BJBR', ticker: 'BJBR', name: 'bank bjb', segment: 'Regional', kbmi: 'KBMI 2', listed: true, founded: 1961, hq: 'Bandung', color: '#B45309', owners: 'West Java & Banten Govts, Public', summary: 'Largest regional development bank (BPD) in West Java.', stock: { price: 890, sharesB: 10.52, dps: 82.0, ytd: -3.2 }, years: {
+      '2022': { assets: 181.2, loans: 115.8, dpk: 131.1, casa: 62.4, equity: 14.8, liquidAssets: 49, atmr: 86, ckpn: 2.4, nii: 8.4, fbi: 1.3, opex: 6.2, prov: 0.6, netProfit: 2.22, car: 19.2, cet1: 16.4, nim: 5.6, bopo: 78.4, nplGross: 1.16, nplNet: 0.55, lar: 5.8, lcr: 158, nsfr: 121, pdn: 0.4, rim: 88.3 },
+      '2023': { assets: 188.3, loans: 124.9, dpk: 136.6, casa: 61.5, equity: 15.6, liquidAssets: 48, atmr: 92, ckpn: 2.5, nii: 7.4, fbi: 1.4, opex: 6.0, prov: 0.6, netProfit: 1.79, car: 19.5, cet1: 16.8, nim: 4.6, bopo: 82.5, nplGross: 1.35, nplNet: 0.64, lar: 6.1, lcr: 152, nsfr: 118, pdn: 0.3, rim: 91.4 },
+      '2024': { assets: 210.5, loans: 138.2, dpk: 152.0, casa: 67.2, equity: 18.8, liquidAssets: 54, atmr: 103, ckpn: 3.1, nii: 7.1, fbi: 1.5, opex: 6.1, prov: 0.8, netProfit: 1.42, car: 20.1, cet1: 17.5, nim: 4.1, bopo: 84.8, nplGross: 1.85, nplNet: 0.92, lar: 7.2, lcr: 147, nsfr: 116, pdn: 0.3, rim: 90.9 },
+      '2025': { assets: 221.3, loans: 144.8, dpk: 159.4, casa: 71.0, equity: 20.8, liquidAssets: 57, atmr: 108, ckpn: 3.3, nii: 7.4, fbi: 1.6, opex: 6.3, prov: 0.9, netProfit: 1.58, car: 20.4, cet1: 17.8, nim: 4.0, bopo: 84.2, nplGross: 1.98, nplNet: 0.96, lar: 7.5, lcr: 149, nsfr: 117, pdn: 0.4, rim: 90.8 }
+    }},
+    { id: 'ARTO', ticker: 'ARTO', name: 'Bank Jago', segment: 'Digital', kbmi: 'KBMI 2', listed: true, founded: 1992, hq: 'Jakarta', color: '#EA580C', owners: 'Meta Ecosistem, GoTo/DKAB, Public', summary: 'Ecosystem-embedded digital bank.', stock: { price: 2150, sharesB: 13.86, dps: 0, ytd: -11.4 }, years: {
+      '2022': { assets: 17.0, loans: 9.4, dpk: 8.3, casa: 5.9, equity: 8.2, liquidAssets: 6.2, atmr: 10.2, ckpn: 0.25, nii: 1.35, fbi: 0.08, opex: 1.01, prov: 0.40, netProfit: 0.016, car: 82.7, cet1: 81.9, nim: 10.4, bopo: 98.8, nplGross: 1.80, nplNet: 0.40, lar: 3.4, lcr: 320, nsfr: 175, pdn: 0.0, rim: 113.2 },
+      '2023': { assets: 21.3, loans: 13.0, dpk: 12.1, casa: 7.9, equity: 8.3, liquidAssets: 6.9, atmr: 13.2, ckpn: 0.30, nii: 1.56, fbi: 0.19, opex: 1.15, prov: 0.50, netProfit: 0.072, car: 61.8, cet1: 60.9, nim: 9.5, bopo: 95.8, nplGross: 0.80, nplNet: 0.25, lar: 2.1, lcr: 280, nsfr: 162, pdn: 0.0, rim: 107.4 },
+      '2024': { assets: 28.5, loans: 17.7, dpk: 18.8, casa: 9.9, equity: 8.5, liquidAssets: 9.0, atmr: 18.6, ckpn: 0.42, nii: 1.59, fbi: 0.27, opex: 1.31, prov: 0.40, netProfit: 0.129, car: 44.4, cet1: 43.4, nim: 7.3, bopo: 93.2, nplGross: 0.24, nplNet: 0.08, lar: 1.8, lcr: 245, nsfr: 151, pdn: 0.0, rim: 94.1 },
+      '2025': { assets: 34.8, loans: 22.1, dpk: 24.5, casa: 13.2, equity: 8.8, liquidAssets: 10.6, atmr: 23.0, ckpn: 0.58, nii: 2.38, fbi: 0.38, opex: 1.62, prov: 0.78, netProfit: 0.276, car: 37.8, cet1: 36.8, nim: 8.1, bopo: 89.4, nplGross: 0.36, nplNet: 0.12, lar: 2.0, lcr: 228, nsfr: 146, pdn: 0.0, rim: 90.2 }
+    }}
+  ];
+
+  const RATIO_DEFS = [
+    { key: 'roe', cat: 'profitability', label: 'ROE', name: 'Return on Equity', unit: '%', dir: 'high', formula: 'Net Profit / Avg Equity × 100%', desc: 'Profit generated per rupiah of shareholders\' equity.' },
+    { key: 'roa', cat: 'profitability', label: 'ROA', name: 'Return on Assets', unit: '%', dir: 'high', formula: 'Net Profit / Avg Assets × 100%', desc: 'Asset-utilization profitability.' },
+    { key: 'nim', cat: 'profitability', label: 'NIM', name: 'Net Interest Margin', unit: '%', dir: 'high', formula: 'Net Interest Income / Avg Earning Assets', desc: 'Core lending spread.' },
+    { key: 'fbiRatio', cat: 'profitability', label: 'FBI %', name: 'Fee-Based Income Ratio', unit: '%', dir: 'high', formula: 'Non-Interest Income / Revenue × 100%', desc: 'Share of non-interest income.' },
+    { key: 'ldr', cat: 'liquidity', label: 'LDR', name: 'Loan-to-Deposit Ratio', unit: '%', dir: 'mid', formula: 'Loans / DPK × 100%', desc: 'Intermediation ratio.' },
+    { key: 'casa', cat: 'liquidity', label: 'CASA', name: 'CASA Ratio', unit: '%', dir: 'high', formula: '(Giro + Tabungan) / DPK × 100%', desc: 'Low-cost deposit funding ratio.' },
+    { key: 'lcr', cat: 'liquidity', label: 'LCR', name: 'Liquidity Coverage Ratio', unit: '%', dir: 'high', formula: 'HQLA / 30-day Outflows', desc: '30-day liquidity buffer.' },
+    { key: 'bopo', cat: 'efficiency', label: 'BOPO', name: 'Operating Expense / Income (OJK)', unit: '%', dir: 'low', formula: 'OpEx incl. CKPN / Op. Income', desc: 'Lower is healthier.' },
+    { key: 'cir', cat: 'efficiency', label: 'CIR', name: 'Cost-to-Income Ratio', unit: '%', dir: 'low', formula: 'OpEx ex-CKPN / Revenue', desc: 'Overhead efficiency.' },
+    { key: 'der', cat: 'debt', label: 'DER', name: 'Debt-to-Equity Ratio', unit: 'x', dir: 'low', formula: 'Liabilities / Equity', desc: 'Balance sheet leverage.' },
+    { key: 'car', cat: 'debt', label: 'CAR', name: 'Capital Adequacy Ratio', unit: '%', dir: 'high', formula: 'Capital / ATMR × 100%', desc: 'Regulatory solvency buffer.' },
+    { key: 'cet1', cat: 'debt', label: 'CET1', name: 'Tier-1 Core Capital', unit: '%', dir: 'high', formula: 'CET1 / ATMR × 100%', desc: 'Core equity buffer.' },
+    { key: 'pe', cat: 'market', label: 'P/E', name: 'Price-to-Earnings', unit: 'x', dir: 'low', formula: 'Price / EPS', desc: 'Earnings multiple.' },
+    { key: 'pbv', cat: 'market', label: 'P/BV', name: 'Price-to-Book Value', unit: 'x', dir: 'low', formula: 'Price / BVPS', desc: 'Book value multiple.' },
+    { key: 'fairPbv', cat: 'market', label: 'Fair P/BV', name: 'Justified Fair P/BV', unit: 'x', dir: 'high', formula: '(ROE − g) / (Ke − g)', desc: 'Model fair multiple.' },
+    { key: 'divYield', cat: 'market', label: 'Div Yld', name: 'Dividend Yield', unit: '%', dir: 'high', formula: 'DPS / Price × 100%', desc: 'Cash dividend yield.' },
+    { key: 'nplGross', cat: 'regulatory', label: 'NPL Gr', name: 'NPL Gross', unit: '%', dir: 'low', formula: 'Gross NPL / Loans × 100%', desc: 'Asset quality ratio.' },
+    { key: 'nplNet', cat: 'regulatory', label: 'NPL Net', name: 'NPL Net', unit: '%', dir: 'low', formula: 'Net NPL / Loans × 100%', desc: 'Net bad loans.' },
+    { key: 'coverage', cat: 'regulatory', label: 'Cov %', name: 'CKPN Coverage', unit: '%', dir: 'high', formula: 'CKPN / Gross NPL × 100%', desc: 'Reserve cushion.' }
+  ];
+
+  const SCORE_PILLARS = [
+    { key: 'profitability', label: 'Profitability', color: '#B91C1C' },
+    { key: 'efficiency',    label: 'Efficiency (BOPO/CIR)', color: '#F52F2B' },
+    { key: 'liquidity',     label: 'Liquidity (CASA/LDR)', color: '#7F1D1D' },
+    { key: 'solvency',      label: 'Capital (CAR/CET1)', color: '#450A0A' },
+    { key: 'riskGrowth',    label: 'Asset Quality', color: '#27272A' },
+    { key: 'valuation',     label: 'Valuation & Yield', color: '#0F766E' }
+  ];
+  const SCORE_PRESETS = {
+    balanced: { profitability: 22, efficiency: 16, liquidity: 16, solvency: 14, riskGrowth: 16, valuation: 16 },
+    safety:   { profitability: 12, efficiency: 14, liquidity: 22, solvency: 24, riskGrowth: 22, valuation: 6 },
+    value:    { profitability: 18, efficiency: 14, liquidity: 12, solvency: 12, riskGrowth: 10, valuation: 34 }
+  };
+
+  const I18N = {
+    EN: { nav_home: 'Explore', nav_ratios: 'Key Ratios', nav_compare: 'Compare', nav_investor: 'Investor Tools', nav_scoring: 'Scoring Lab', btn_export_csv: 'Export All CSV', hero_badge: 'PatriotSnark Banking Observatory · Updated Dec 2026', hero_h1_a: 'Understand every', hero_h1_b: 'Indonesian bank', hero_h1_c: 'in minutes.', hero_sub: 'A public, investor-friendly guide comparing Indonesian banks across 53 key ratios: Profitability, Liquidity, CIR & BOPO, Debt, Market Valuation, and OJK benchmarks.', hero_search_ph: 'Search any bank, ticker, or shareholder (e.g. BBCA, BSI, Danantara)...', qf_big4: 'Big 4 (KBMI 4)', qf_sharia: 'Sharia Banks', qf_digital: 'Digital', hero_cta_ratios: 'Explore 53 Ratios', macro_head: 'Macro Benchmarks · Dec 2026', data_note: '<strong>Data Basis:</strong> FY2025 annual reports &amp; OJK/BI/LPS releases (updated Dec 2026).', uni_kicker: 'PatriotSnark Banking Directory', uni_title: 'Browse & Rank All Banks', uni_sub: 'Click any card for its dossier, founding year, shareholders, and FY2022–FY2025 history.', lbl_cards: 'Cards', lbl_table: 'Table', seg_all: 'All', seg_bumn: 'State-Owned / Himbara', seg_private: 'Private', seg_sharia: 'Sharia', seg_digital: 'Digital', seg_foreign: 'Foreign JV', seg_regional: 'BPD', footer_about: 'An open, bilingual Indonesian banking research & comparison portal published by Patriot Snark.' },
+    ID: { nav_home: 'Jelajahi', nav_ratios: 'Rasio Lengkap', nav_compare: 'Bandingkan', nav_investor: 'Alat Investor', nav_scoring: 'Lab Skor', btn_export_csv: 'Unduh CSV', hero_badge: 'Observatorium Perbankan PatriotSnark · Des 2026', hero_h1_a: 'Pahami setiap', hero_h1_b: 'bank di Indonesia', hero_h1_c: 'dalam hitungan menit.', hero_sub: 'Panduan publik ramah investor untuk membandingkan bank di Indonesia di 53 rasio: Profitabilitas, Likuiditas, CIR & BOPO, Utang, Valuasi Pasar, dan standar OJK/BI.', hero_search_ph: 'Cari bank, kode saham, atau pemegang saham (mis. BBCA, BSI, Danantara)...', qf_big4: '4 Besar (KBMI 4)', qf_sharia: 'Bank Syariah', qf_digital: 'Digital', hero_cta_ratios: 'Jelajahi 53 Rasio', macro_head: 'Acuan Makro · Des 2026', data_note: '<strong>Basis Data:</strong> Laporan tahunan FY2025 &amp; rilis resmi OJK/BI/LPS (Des 2026).', uni_kicker: 'Direktori Perbankan PatriotSnark', uni_title: 'Telusuri & Peringkat Semua Bank', uni_sub: 'Klik kartu bank mana pun untuk membuka profil lengkap, tahun berdiri, pemegang saham, dan riwayat FY2022–FY2025.', lbl_cards: 'Kartu', lbl_table: 'Tabel', seg_all: 'Semua', seg_bumn: 'BUMN / Himbara', seg_private: 'Swasta', seg_sharia: 'Syariah', seg_digital: 'Digital', seg_foreign: 'Asing / JV', seg_regional: 'BPD', footer_about: 'Portal riset dan perbandingan perbankan Indonesia dwibahasa yang diterbitkan oleh Patriot Snark.' }
+  };
+
+  const state = {
+    lang: 'EN', view: 'home', homeMode: 'cards',
+    compareIds: ['BBCA', 'BMRI', 'BBRI', 'BRIS'],
+    filters: { seg: 'ALL', kbmi: 'ALL', search: '', sort: 'score' },
+    ratioCat: 'profitability', ratioSortKey: 'roe', ratioSortDir: 'desc',
+    trendMetric: 'netProfit', weights: { ...SCORE_PRESETS.balanced }, val: { ke: 13.0, g: 6.0 }
+  };
+
+  const byId = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const fmt = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtRp = v => 'Rp ' + Math.round(v || 0).toLocaleString('en-US');
+
+  function toast(msg) {
+    const el = byId('toast');
+    el.textContent = msg;
+    el.classList.remove('opacity-0');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.add('opacity-0'), 2200);
+  }
+
+  function computeRatios(b, yr = '2025') {
+    const y = b.years[yr] || b.years['2025'];
+    const yp = b.years[String(parseInt(yr, 10) - 1)] || y;
+    const rev = y.nii + y.fbi;
+    const liab = Math.max(0, y.assets - y.equity);
+    const m = {
+      assets: y.assets, loans: y.loans, dpk: y.dpk, equity: y.equity, netProfit: y.netProfit,
+      roe: (y.netProfit / ((y.equity + yp.equity) / 2)) * 100,
+      roa: (y.netProfit / ((y.assets + yp.assets) / 2)) * 100,
+      nim: y.nim, fbiRatio: rev ? (y.fbi / rev) * 100 : null,
+      ldr: y.dpk ? (y.loans / y.dpk) * 100 : null,
+      casa: y.dpk ? (y.casa / y.dpk) * 100 : null,
+      lcr: y.lcr, bopo: y.bopo, cir: rev ? (y.opex / rev) * 100 : null,
+      der: y.equity ? liab / y.equity : null, car: y.car, cet1: y.cet1,
+      nplGross: y.nplGross, nplNet: y.nplNet,
+      coverage: y.loans * (y.nplGross / 100) > 0 ? (y.ckpn / (y.loans * (y.nplGross / 100))) * 100 : null,
+      price: null, pe: null, pbv: null, fairPbv: null, divYield: null
+    };
+    if (b.listed && b.stock && b.stock.sharesB) {
+      const s = b.stock;
+      const eps = (y.netProfit * 1000) / s.sharesB;
+      const bvps = (y.equity * 1000) / s.sharesB;
+      m.price = s.price;
+      m.pe = eps > 0 ? s.price / eps : null;
+      m.pbv = bvps > 0 ? s.price / bvps : null;
+      m.divYield = s.price > 0 ? (s.dps / s.price) * 100 : null;
+      if (state.val.ke > state.val.g) m.fairPbv = Math.max(0.25, (m.roe - state.val.g) / (state.val.ke - state.val.g));
+    }
+    return m;
+  }
+
+  function scoreBank(b) {
+    const r = computeRatios(b, '2025');
+    const norm = (v, lo, hi, inv = false) => {
+      if (v === null || !isFinite(v)) return 50;
+      const t = clamp((v - lo) / (hi - lo), 0, 1);
+      return (inv ? 1 - t : t) * 100;
+    };
+    const pillars = {
+      profitability: norm(r.roe, 2, 22) * 0.5 + norm(r.roa, 0.3, 4) * 0.3 + norm(r.nim, 2.5, 9) * 0.2,
+      efficiency: norm(r.bopo, 42, 99, true) * 0.65 + norm(r.cir, 32, 85, true) * 0.35,
+      liquidity: norm(r.casa, 25, 82) * 0.6 + norm(r.lcr, 115, 240) * 0.4,
+      solvency: norm(r.car, 16, 32) * 0.6 + norm(r.cet1, 15, 28) * 0.4,
+      riskGrowth: norm(r.nplGross, 0.8, 4.5, true) * 0.5 + norm(r.coverage, 80, 260) * 0.5,
+      valuation: b.listed ? (norm(r.fairPbv && r.pbv ? r.fairPbv / r.pbv : 1, 0.5, 1.8) * 0.5 + norm(r.divYield, 0, 8.5) * 0.5) : 50
+    };
+    const sum = SCORE_PILLARS.reduce((s, p) => s + state.weights[p.key], 0) || 1;
+    let total = 0;
+    const contrib = {};
+    SCORE_PILLARS.forEach(p => { contrib[p.key] = (pillars[p.key] * state.weights[p.key]) / sum; total += contrib[p.key]; });
+    return { total, contrib, r };
+  }
+
+  function renderTicker() {
+    const base = [`BI-RATE ${MACRO.biRate.toFixed(2)}%`, `LPS IDR ${MACRO.lpsIdr.toFixed(2)}%`, `INDOGB 10Y ${MACRO.indogb10y.toFixed(2)}%`, `OJK CREDIT +${MACRO.ojkCreditGrowth.toFixed(1)}%`];
+    const stocks = BANKS.filter(b => b.listed && b.stock).map(b => `${b.ticker} ${fmtRp(b.stock.price)} (${b.stock.ytd >= 0 ? '+' : ''}${fmt(b.stock.ytd, 1)}%)`);
+    const html = [...base, ...stocks].map(x => `<span class="whitespace-nowrap">${esc(x)}</span>`).join('<span class="text-red-500/60">•</span>');
+    byId('tickerTrack').innerHTML = html + '<span class="text-red-500/60">•</span>' + html;
+  }
+
+  function filteredBanks() {
+    const q = state.filters.search.toLowerCase().trim();
+    const list = BANKS.map(b => ({ b, sc: scoreBank(b) })).filter(({ b }) => {
+      if (state.filters.seg !== 'ALL' && b.segment !== state.filters.seg) return false;
+      if (state.filters.kbmi !== 'ALL' && b.kbmi !== state.filters.kbmi) return false;
+      if (q && !(b.name + ' ' + b.ticker + ' ' + b.owners).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const s = state.filters.sort;
+    list.sort((a, c) => s === 'score' ? c.sc.total - a.sc.total : s === 'bopo' ? (a.sc.r.bopo ?? 999) - (c.sc.r.bopo ?? 999) : (c.sc.r[s] ?? -999) - (a.sc.r[s] ?? -999));
+    return list;
+  }
+
+  function renderHome() {
+    const top3 = BANKS.map(b => ({ b, sc: scoreBank(b) })).sort((a, c) => c.sc.total - a.sc.total).slice(0, 3);
+    byId('topPodiumGrid').innerHTML = top3.map(({ b, sc }, i) => `<button type="button" data-open-bank="${esc(b.id)}" class="bank-card text-left bg-white border border-borderc rounded-2xl p-4 sm:p-5 shadow-card space-y-3 border-t-4 ${i === 0 ? 'border-t-gold' : 'border-t-navy'}">
+      <div class="flex items-center justify-between gap-2">
+        <div><div class="font-mono text-[9.5px] font-bold text-gold">#${i + 1} TOP SCORE</div><div class="font-display font-bold text-base text-navy">${esc(b.name)}</div><div class="text-[11px] text-muted font-mono">${esc(b.ticker)} · ${esc(b.kbmi)}</div></div>
+        <span class="font-mono text-lg font-extrabold text-navy">${fmt(sc.total, 0)}</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2 pt-2 border-t border-borderc/70 text-center font-mono text-[11px]">
+        <div><div class="text-[9.5px] text-muted font-sans">Assets</div><div class="font-bold text-navy">${fmt(sc.r.assets, 0)}T</div></div>
+        <div><div class="text-[9.5px] text-muted font-sans">ROE</div><div class="font-bold text-teal">${fmt(sc.r.roe, 1)}%</div></div>
+        <div><div class="text-[9.5px] text-muted font-sans">BOPO</div><div class="font-bold text-navy">${fmt(sc.r.bopo, 1)}%</div></div>
+        <div><div class="text-[9.5px] text-muted font-sans">Yld</div><div class="font-bold text-gold">${sc.r.divYield !== null ? fmt(sc.r.divYield, 1) + '%' : '—'}</div></div>
+      </div>
+    </button>`).join('');
+
+    const rows = filteredBanks();
+    byId('homeCardsGrid').classList.toggle('hidden', state.homeMode !== 'cards');
+    byId('homeTableWrap').classList.toggle('hidden', state.homeMode !== 'table');
+
+    byId('homeCardsGrid').innerHTML = rows.map(({ b, sc }) => {
+      const r = sc.r, inCmp = state.compareIds.includes(b.id);
+      return `<div class="bank-card bg-white border border-borderc rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div><div class="font-display font-bold text-base text-navy">${esc(b.name)}</div><div class="text-[11px] text-muted font-mono">${esc(b.ticker)} · ${esc(b.segment)} · Est. ${b.founded}</div></div>
+            <span class="font-mono text-sm font-bold px-2.5 py-1 rounded-full bg-gold-soft text-navy">${fmt(sc.total, 0)}</span>
+          </div>
+          <p class="text-xs text-muted">${esc(b.summary)}</p>
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-mono bg-canvas rounded-xl p-2.5 border border-borderc/60">
+            <div><span class="text-muted font-sans">Assets:</span> <strong>${fmt(r.assets, 0)}T</strong></div>
+            <div><span class="text-muted font-sans">Profit:</span> <strong>${fmt(r.netProfit, 1)}T</strong></div>
+            <div><span class="text-muted font-sans">ROE:</span> <strong>${fmt(r.roe, 1)}%</strong></div>
+            <div><span class="text-muted font-sans">BOPO:</span> <strong>${fmt(r.bopo, 1)}%</strong></div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-borderc/60">
+          <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"><input type="checkbox" data-cmp-toggle="${esc(b.id)}" ${inCmp ? 'checked' : ''} class="accent-[#B91C1C]"> Compare</label>
+          <button type="button" data-open-bank="${esc(b.id)}" class="px-3 py-1 rounded-full bg-navy hover:bg-navy-mid text-white text-xs font-semibold">Dossier</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    byId('homeTableBody').innerHTML = rows.map(({ b, sc }) => {
+      const r = sc.r, inCmp = state.compareIds.includes(b.id);
+      return `<tr class="hover:bg-soft/40">
+        <td class="px-3 py-3 text-center"><input type="checkbox" data-cmp-toggle="${esc(b.id)}" ${inCmp ? 'checked' : ''} class="accent-[#B91C1C]"></td>
+        <td class="px-3 py-3 font-sans font-bold text-navy">${esc(b.name)}</td>
+        <td class="px-3 py-3 text-right font-bold">${fmt(sc.total, 0)}</td>
+        <td class="px-3 py-3 text-right">${fmt(r.assets, 1)}</td>
+        <td class="px-3 py-3 text-right">${fmt(r.netProfit, 2)}</td>
+        <td class="px-3 py-3 text-right">${fmt(r.roe, 1)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.roa, 2)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.nim, 1)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.bopo, 1)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.cir, 1)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.nplGross, 2)}%</td>
+        <td class="px-3 py-3 text-right">${fmt(r.car, 1)}%</td>
+        <td class="px-3 py-3 text-right">${b.listed ? `${fmt(r.pbv, 2)}x · ${fmt(r.pe, 1)}x` : '—'}</td>
+        <td class="px-3 py-3 text-right text-gold font-semibold">${b.listed ? `${fmt(r.divYield, 1)}%` : '—'}</td>
+        <td class="px-3 py-3 text-center font-sans"><button type="button" data-open-bank="${esc(b.id)}" class="px-2.5 py-1 rounded-full bg-canvas border border-borderc text-[11px] font-semibold">View</button></td>
+      </tr>`;
+    }).join('');
+    bindBankActions();
+  }
+
+  function renderHorizBar(container, items, fmtVal) {
+    const W = Math.max(520, container.clientWidth || 720), m = { t: 12, r: 80, b: 16, l: 92 }, rowH = 26;
+    const H = m.t + m.b + items.length * rowH;
+    const vals = items.map(d => d.val);
+    const lo = Math.min(0, ...vals), hi = Math.max(0.01, ...vals) * 1.08;
+    const xPos = v => m.l + ((v - lo) / (hi - lo || 1)) * (W - m.l - m.r);
+    const x0 = xPos(0);
+    let svg = `<line x1="${x0}" y1="${m.t}" x2="${x0}" y2="${H - m.b}" stroke="#9C7F7F" stroke-dasharray="3,2"/>`;
+    items.forEach((d, i) => {
+      const y = m.t + i * rowH + 4, x1 = Math.min(x0, xPos(d.val)), bw = Math.max(2, Math.abs(xPos(d.val) - x0));
+      const fill = d.val >= 0 ? '#B91C1C' : '#9F1239';
+      svg += `<text x="${m.l - 8}" y="${y + 13}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1A0B0B">${esc(d.label)}</text>
+        <rect x="${x1}" y="${y}" width="${bw}" height="18" rx="4" fill="${fill}"/>
+        <text x="${x1 + bw + 6}" y="${y + 13}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#1A0B0B">${esc(fmtVal(d.val))}</text>`;
+    });
+    container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">${svg}</svg>`;
+  }
+
+  function renderRatios() {
+    const cols = state.ratioCat === 'all' ? RATIO_DEFS : RATIO_DEFS.filter(d => d.cat === state.ratioCat);
+    const meta = RATIO_DEFS.find(d => d.key === state.ratioSortKey) || cols[0];
+    const data = BANKS.map(b => ({ b, r: computeRatios(b, '2025') })).filter(d => d.r[meta.key] !== null && isFinite(d.r[meta.key]));
+    data.sort((a, c) => state.ratioSortDir === 'asc' ? a.r[meta.key] - c.r[meta.key] : c.r[meta.key] - a.r[meta.key]);
+    const vals = data.map(d => d.r[meta.key]).sort((a, b) => a - b);
+    byId('ratioSpotCat').textContent = meta.cat;
+    byId('ratioSpotTitle').textContent = `${meta.label} — ${meta.name}`;
+    byId('ratioSpotDesc').textContent = meta.desc;
+    byId('ratioSpotFormula').textContent = meta.formula;
+    byId('ratioSpotBest').textContent = fmt(vals[vals.length - 1], 2) + (meta.unit === '%' ? '%' : '');
+    byId('ratioSpotMed').textContent = fmt(vals[Math.floor(vals.length / 2)], 2) + (meta.unit === '%' ? '%' : '');
+    byId('ratioSpotLow').textContent = fmt(vals[0], 2) + (meta.unit === '%' ? '%' : '');
+    renderHorizBar(byId('ratioChartWrap'), data.map(d => ({ label: d.b.ticker, val: d.r[meta.key] })), v => fmt(v, 2) + (meta.unit === '%' ? '%' : meta.unit === 'x' ? 'x' : ''));
+    byId('ratioRowCount').textContent = `${data.length} banks · ${cols.length} ratios`;
+    byId('ratioTableHead').innerHTML = `<tr><th class="px-3 py-3 text-left sticky left-0 bg-soft">Bank</th>${cols.map(c => `<th class="px-3 py-3 text-right cursor-pointer" data-sort-col="${c.key}">${c.label}</th>`).join('')}</tr>`;
+    byId('ratioTableBody').innerHTML = data.map(({ b, r }) => `<tr class="hover:bg-soft/40"><td class="px-3 py-2.5 font-sans font-bold text-navy sticky left-0 bg-white">${esc(b.name)}</td>${cols.map(c => `<td class="px-3 py-2.5 text-right">${fmt(r[c.key], 2)}${c.unit === '%' ? '%' : c.unit === 'x' ? 'x' : ''}</td>`).join('')}</tr>`).join('');
+    byId('ratioTableHead').querySelectorAll('[data-sort-col]').forEach(th => th.onclick = () => {
+      const k = th.dataset.sortCol;
+      state.ratioSortDir = state.ratioSortKey === k && state.ratioSortDir === 'desc' ? 'asc' : 'desc';
+      state.ratioSortKey = k;
+      renderRatios();
+    });
+  }
+
+  function renderCompare() {
+    const sel = state.compareIds.map(id => BANKS.find(b => b.id === id)).filter(Boolean);
+    byId('compareChipsBar').innerHTML = BANKS.map(b => `<button type="button" data-cmp-chip="${b.id}" class="px-3 py-1 rounded-full text-xs font-semibold ${state.compareIds.includes(b.id) ? 'bg-navy text-white' : 'bg-canvas text-muted border border-borderc'}">${b.ticker}</button>`).join('');
+    byId('compareChipsBar').querySelectorAll('[data-cmp-chip]').forEach(btn => btn.onclick = () => toggleCompare(btn.dataset.cmpChip));
+    const metric = state.trendMetric, isPct = ['roe', 'bopo', 'nplGross', 'car'].includes(metric);
+    const W = 760, H = 240, m = { t: 18, r: 80, b: 30, l: 55 };
+    const series = sel.map((b, i) => ({ b, color: PALETTE[i % PALETTE.length], pts: YEARS.map(yr => computeRatios(b, yr)[metric] ?? 0) }));
+    const all = series.flatMap(s => s.pts);
+    const lo = Math.min(...all) * 0.9, hi = Math.max(...all) * 1.08 || 1;
+    const xFn = i => m.l + (i / (YEARS.length - 1)) * (W - m.l - m.r);
+    const yFn = v => m.t + (H - m.t - m.b) - ((v - lo) / (hi - lo || 1)) * (H - m.t - m.b);
+    let svg = YEARS.map((yr, i) => `<text x="${xFn(i)}" y="${H - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11">${yr}</text>`).join('');
+    series.forEach(s => {
+      const d = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xFn(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(' ');
+      svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5"/><text x="${xFn(YEARS.length - 1) + 8}" y="${yFn(s.pts[s.pts.length - 1]) + 4}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${s.color}">${s.b.ticker} (${fmt(s.pts[s.pts.length - 1], 1)}${isPct ? '%' : 'T'})</text>`;
+    });
+    byId('trendChartWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">${svg}</svg>`;
+    byId('trendLegend').innerHTML = series.map(s => `<span class="flex items-center gap-1.5 font-semibold text-navy"><i class="w-3 h-1.5 rounded-full inline-block" style="background:${s.color}"></i>${esc(s.b.name)}</span>`).join('');
+    const rows = sel.map(b => ({ b, r: computeRatios(b, '2025') }));
+    byId('compareMatrixTable').innerHTML = `<thead class="bg-soft/70 border-b border-borderc text-[11px] uppercase text-navy"><tr><th class="px-4 py-3 text-left">Metric</th>${rows.map(({ b }) => `<th class="px-4 py-3 text-right">${esc(b.name)}</th>`).join('')}</tr></thead><tbody class="divide-y divide-borderc/60 font-mono">${['assets', 'netProfit', 'roe', 'roa', 'nim', 'bopo', 'cir', 'casa', 'ldr', 'car', 'nplGross', 'pbv', 'fairPbv', 'pe', 'divYield'].map(k => `<tr><td class="px-4 py-2 font-sans font-semibold">${k.toUpperCase()}</td>${rows.map(({ r }) => `<td class="px-4 py-2 text-right">${fmt(r[k], 2)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  }
+
+  function renderInvestor() {
+    byId('keValLabel').textContent = fmt(state.val.ke, 2) + '%';
+    byId('gValLabel').textContent = fmt(state.val.g, 2) + '%';
+    const items = BANKS.filter(b => b.listed && b.stock).map(b => {
+      const r = computeRatios(b, '2025');
+      return { label: b.ticker, val: (r.fairPbv && r.pbv) ? ((r.fairPbv / r.pbv) - 1) * 100 : 0 };
+    }).sort((a, b) => b.val - a.val);
+    renderHorizBar(byId('fairValChartWrap'), items, v => (v >= 0 ? '+' : '') + fmt(v, 1) + '%');
+  }
+
+  function renderScoring() {
+    const sum = SCORE_PILLARS.reduce((s, p) => s + state.weights[p.key], 0);
+    byId('weightSumBadge').textContent = `Total: ${sum}`;
+    byId('pillarSlidersBox').innerHTML = SCORE_PILLARS.map(p => `<div><div class="flex justify-between font-semibold text-navy mb-1"><span>${p.label}</span><span class="font-mono">${state.weights[p.key]}</span></div><input type="range" min="0" max="40" value="${state.weights[p.key]}" data-pkey="${p.key}" class="brand-slider w-full"></div>`).join('');
+    byId('pillarSlidersBox').querySelectorAll('[data-pkey]').forEach(sl => sl.oninput = () => { state.weights[sl.dataset.pkey] = +sl.value; renderScoring(); });
+    const ranked = BANKS.map(b => ({ b, sc: scoreBank(b) })).sort((a, c) => c.sc.total - a.sc.total);
+    byId('scoreboardBox').innerHTML = ranked.map(({ b, sc }, i) => `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold text-navy">#${i + 1} ${esc(b.name)}</span><span class="font-mono font-bold">${fmt(sc.total, 1)}</span></div><div class="h-3.5 rounded-full overflow-hidden flex bg-canvas border border-borderc">${SCORE_PILLARS.map(p => `<div style="width:${clamp(sc.contrib[p.key], 0, 100)}%;background:${p.color}"></div>`).join('')}</div></div>`).join('');
+  }
+
+  function toggleCompare(id) {
+    if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
+    else if (state.compareIds.length < 5) state.compareIds.push(id);
+    else { toast('Max 5 banks'); return; }
+    byId('navCompareBadge').textContent = state.compareIds.length;
+    byId('navCompareBadgeM').textContent = state.compareIds.length;
+    renderActive();
+  }
+
+  function switchView(view) {
+    state.view = view;
+    ['home', 'ratios', 'compare', 'investor', 'scoring'].forEach(v => byId('view-' + v).classList.toggle('hidden', v !== view));
+    document.querySelectorAll('.nav-pill').forEach(btn => btn.className = btn.dataset.view === view ? 'nav-pill px-4 py-1.5 text-xs font-semibold rounded-full bg-navy text-white shadow-sm flex items-center gap-1.5' : 'nav-pill px-4 py-1.5 text-xs font-semibold rounded-full text-muted hover:text-navy flex items-center gap-1.5');
+    renderActive();
+  }
+
+  function renderActive() {
+    if (state.view === 'home') renderHome();
+    if (state.view === 'ratios') renderRatios();
+    if (state.view === 'compare') renderCompare();
+    if (state.view === 'investor') renderInvestor();
+    if (state.view === 'scoring') renderScoring();
+  }
+
+  function bindBankActions() {
+    document.querySelectorAll('[data-open-bank]').forEach(btn => btn.onclick = () => {
+      const b = BANKS.find(x => x.id === btn.dataset.openBank);
+      if (!b) return;
+      const r = computeRatios(b, '2025');
+      byId('dmHeader').innerHTML = `<div><h2 class="font-display font-extrabold text-xl text-navy">${esc(b.name)}</h2><div class="text-xs text-muted font-mono">${esc(b.ticker)} · ${esc(b.kbmi)} · Est. ${b.founded}</div></div>`;
+      byId('dmBody').innerHTML = `<p class="text-xs text-muted">${esc(b.summary)}</p><div class="text-xs"><strong>Shareholders:</strong> ${esc(b.owners)}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">${RATIO_DEFS.map(d => `<div class="p-2.5 rounded-lg bg-canvas border border-borderc"><div class="text-[10px] text-muted font-sans">${d.label}</div><div class="font-bold text-navy">${fmt(r[d.key], 2)}${d.unit === '%' ? '%' : d.unit === 'x' ? 'x' : ''}</div></div>`).join('')}</div>`;
+      const cmp = byId('dmCompareBtn');
+      cmp.textContent = state.compareIds.includes(b.id) ? 'Remove from Compare' : 'Add to Compare';
+      cmp.onclick = () => { toggleCompare(b.id); byId('detailModal').classList.add('hidden'); byId('detailModal').classList.remove('flex'); };
+      byId('detailModal').classList.remove('hidden'); byId('detailModal').classList.add('flex');
+    });
+    document.querySelectorAll('[data-cmp-toggle]').forEach(cb => cb.onchange = () => toggleCompare(cb.dataset.cmpToggle));
+  }
+
+  function applyLang() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => { if (dict[el.dataset.i18n]) el.innerHTML = dict[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { if (dict[el.dataset.i18nPh]) el.placeholder = dict[el.dataset.i18nPh]; });
+    byId('langEnBtn').className = state.lang === 'EN' ? 'px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full bg-gold text-white shadow-sm' : 'px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full text-muted hover:text-navy';
+    byId('langIdBtn').className = state.lang === 'ID' ? 'px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full bg-gold text-white shadow-sm' : 'px-2.5 sm:px-3 py-1 text-[11px] font-bold rounded-full text-muted hover:text-navy';
+    renderActive();
+  }
+
+  renderTicker();
+  renderHome();
+  byId('langEnBtn').onclick = () => { state.lang = 'EN'; applyLang(); };
+  byId('langIdBtn').onclick = () => { state.lang = 'ID'; applyLang(); };
+  document.querySelectorAll('[data-view], [data-quick-nav]').forEach(btn => btn.onclick = () => switchView(btn.dataset.view || btn.dataset.quickNav));
+  byId('dockCompareBtn').onclick = () => switchView('compare');
+  document.querySelectorAll('.seg-pill').forEach(btn => btn.onclick = () => { state.filters.seg = btn.dataset.seg; state.filters.kbmi = 'ALL'; renderHome(); });
+  document.querySelectorAll('[data-quick-filter]').forEach(btn => btn.onclick = () => { const f = btn.dataset.quickFilter; state.filters.seg = f === 'KBMI4' ? 'ALL' : f; state.filters.kbmi = f === 'KBMI4' ? 'KBMI 4' : 'ALL'; renderHome(); });
+  byId('heroSearchInput').oninput = e => { state.filters.search = e.target.value; renderHome(); };
+  byId('homeSortSelect').onchange = e => { state.filters.sort = e.target.value; renderHome(); };
+  byId('homeCardsBtn').onclick = () => { state.homeMode = 'cards'; renderHome(); };
+  byId('homeTableBtn').onclick = () => { state.homeMode = 'table'; renderHome(); };
+  document.querySelectorAll('.rcat-btn').forEach(btn => btn.onclick = () => { state.ratioCat = btn.dataset.rcat; renderRatios(); });
+  byId('trendMetricSelect').onchange = e => { state.trendMetric = e.target.value; renderCompare(); };
+  byId('cmpPresetBig4').onclick = () => { state.compareIds = ['BBCA', 'BMRI', 'BBRI', 'BBNI']; renderCompare(); };
+  byId('cmpPresetSharia').onclick = () => { state.compareIds = ['BRIS', 'BBCA', 'BMRI']; renderCompare(); };
+  byId('keSlider').oninput = e => { state.val.ke = +e.target.value; renderInvestor(); };
+  byId('gSlider').oninput = e => { state.val.g = +e.target.value; renderInvestor(); };
+  document.querySelectorAll('.val-preset').forEach(btn => btn.onclick = () => { const p = btn.dataset.valPreset; state.val = p === 'bull' ? { ke: 11.5, g: 6.5 } : p === 'bear' ? { ke: 14.5, g: 5.0 } : { ke: 13.0, g: 6.0 }; byId('keSlider').value = state.val.ke; byId('gSlider').value = state.val.g; renderInvestor(); });
+  document.querySelectorAll('.sc-preset').forEach(btn => btn.onclick = () => { state.weights = { ...SCORE_PRESETS[btn.dataset.scpreset] }; renderScoring(); });
+  document.querySelectorAll('[data-close-modal]').forEach(btn => btn.onclick = () => { const m = byId(btn.dataset.closeModal); m.classList.add('hidden'); m.classList.remove('flex'); });
+  const exportCsv = () => {
+    const lines = [['Name', 'Ticker', 'Segment', 'Score', ...RATIO_DEFS.map(d => d.label)].join(',')];
+    BANKS.forEach(b => { const sc = scoreBank(b); lines.push([`"${b.name}"`, b.ticker, b.segment, sc.total.toFixed(1), ...RATIO_DEFS.map(d => (sc.r[d.key] ?? '').toString())].join(',')); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'patriotsnark_ratios.csv'; a.click(); toast('CSV exported');
+  };
+  byId('homeExportCsvBtn').onclick = exportCsv;
+  byId('ratioExportBtn').onclick = exportCsv;
+})();
+</script>
+</body>
+</html>
